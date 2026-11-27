@@ -1,8 +1,14 @@
 # Trade Job Log CLI
 
-A local-first command line tool for electricians, plumbers, and HVAC technicians to log jobs, materials, hours, and invoices. All data stays in a local JSON file on your machine, and you can export everything to CSV for your bookkeeper or accountant. No account, no API keys, no subscription, and it works fully offline.
+A friendly, local-first command line tool for electricians, plumbers, and HVAC technicians to log jobs, materials, hours, and invoices. All your data stays in a single JSON file on your own computer, and you can export it to CSV for your bookkeeper or tax prep. No account, no API keys, no subscription, and it works fully offline.
 
-Built and published by **Asdale Dynamics, LLC** — Dylan Asdale, registered nurse turned AI author, Indiana. Plain, practical tools for trade workers.
+Built by **Asdale Dynamics, LLC** — Dylan Asdale, a registered nurse turned AI author in Indiana. Plain, practical tools for trade workers, written in plain English.
+
+This tool pairs with the **AI for Trade Workers** guide from Asdale Dynamics, LLC, which explains AI tools step by step for people in the trades.
+
+## Who this is for
+
+Solo electricians, plumbers, and HVAC techs running their own small service business. If you currently keep job notes in a paper notebook or on your phone and add up totals by hand, this tool is for you. It keeps one job per record with its materials, labor hours, tax, and total, so nothing gets forgotten on the invoice.
 
 ## Usage
 
@@ -12,55 +18,96 @@ Install from this folder:
 pip install -e .
 ```
 
-That installs the `tjl` command. All commands store data in `trade_jobs.json` in the current folder unless you pass `--data <path>`.
+That installs the `tjl` command. All data is stored in `trade_jobs.json` in your current folder unless you use `--data` to pick a different file.
 
-Add a job:
+**Important:** put `--data` right after `tjl`, before the subcommand:
+
+```bash
+tjl --data my_jobs.json job add --customer "Acme Plumbing" ...
+```
+
+### Add a job
 
 ```bash
 tjl job add --customer "Acme Plumbing" --description "Water heater install" --hourly-rate 85.00 --tax-rate 0.07
 ```
 
-Log materials for a job (use the job id printed above):
+This prints a short job id (like `8eb6a479`). You will use that id for the rest of the steps below.
+
+### Add materials
 
 ```bash
-tjl material add --job <JOB_ID> --item "Expansion tank" --price 85.00 --qty 1
+tjl material add --job 8eb6a479 --item "Expansion tank" --price 85.00 --qty 1
+tjl material add --job 8eb6a479 --item "Pipe dope" --price 12.00 --qty 2
 ```
 
-Log labor hours:
+### Add labor hours
 
 ```bash
-tjl hours add --job <JOB_ID> --date 2026-11-20 --hours 3.5 --rate 85.00
+tjl hours add --job 8eb6a479 --date 2026-11-20 --hours 3.5 --rate 85.00
+tjl hours add --job 8eb6a479 --date 2026-11-21 --hours 2.0 --rate 90.00
 ```
 
-List your jobs:
+Omitting `--rate` uses the job's default hourly rate.
+
+### List your jobs
 
 ```bash
 tjl job list
 ```
 
-See a job's totals:
+### See a job's totals
 
 ```bash
-tjl job total <JOB_ID>
+tjl job total 8eb6a479
 ```
 
-Print an invoice:
+### Print an invoice
 
 ```bash
-tjl job invoice <JOB_ID>
+tjl job invoice 8eb6a479
 ```
 
-Export all jobs and line items to CSV:
+### Export everything to CSV
 
 ```bash
 tjl export --out jobs.csv
 ```
 
-Run without installing:
+The CSV opens in Excel, Google Sheets, or any spreadsheet app and works well with bookkeeping software.
+
+### Run without installing
 
 ```bash
 python3 -m trade_job_log.cli job add --customer "Acme Plumbing" --description "Fix leak" --hourly-rate 85.00
 ```
+
+## A complete worked example
+
+A plumber installs a water heater:
+
+```bash
+# 1. Create the job
+tjl job add --customer "Ms. Rivera" --description "Water heater install" \
+  --hourly-rate 85.00 --tax-rate 0.07
+# -> Added job 8eb6a479: Water heater install for Ms. Rivera
+
+# 2. Add materials
+tjl material add --job 8eb6a479 --item "Expansion tank" --price 85.00 --qty 1
+tjl material add --job 8eb6a479 --item "Pipe dope" --price 12.00 --qty 2
+
+# 3. Log labor
+tjl hours add --job 8eb6a479 --date 2026-11-20 --hours 3.5 --rate 85.00
+tjl hours add --job 8eb6a479 --date 2026-11-21 --hours 2.0 --rate 90.00
+
+# 4. Print the invoice
+tjl job invoice 8eb6a479
+
+# 5. Export for the bookkeeper
+tjl export --out jobs.csv
+```
+
+The invoice adds up automatically using exact decimal math, so the total is always right down to the cent.
 
 ## Tests
 

@@ -18,7 +18,6 @@ class StorageError(ValueError):
 def _display(value: str) -> str:
     """Trim needless trailing zeros for display (1.00 -> 1, 3.50 -> 3.5)."""
     return str(Decimal(value).normalize())
-    return date.today().isoformat()
 
 
 def _iso_today() -> str:
@@ -161,7 +160,8 @@ def invoice_text(path: str, job_id: str) -> str:
         lines.append("  (none)")
     lines.append("")
     lines.append(f"Subtotal:        {format_money(summary['subtotal'])}")
-    lines.append(f"Tax ({format_money(job['tax_rate'])}):  {format_money(summary['tax_amount'])}")
+    tax_rate = Decimal(job["tax_rate"])
+    lines.append(f"Tax ({tax_rate * 100:g}%):  {format_money(summary['tax_amount'])}")
     lines.append(f"TOTAL:           {format_money(summary['total'])}")
     return "\n".join(lines)
 
