@@ -1,0 +1,19 @@
+[project]
+name = "trade-job-log"
+version = "0.1.0"
+description = "Local-first CLI job log for electricians, plumbers, and HVAC techs: jobs, materials, hours, invoices, CSV export."
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "Asdale Dynamics, LLC"}]
+
+[project.scripts]
+tjl = "trade_job_log.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["trade_job_log*"]
